@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Monetag BM — Mini App (PEPE)</title>
+
+<!-- Google Font + Material Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+<style>
+/* आपका CSS स्टाइल कोड यहाँ है (कोई बदलाव नहीं) */
+:root{--bg: #f2f5fb;--card: #ffffff;--muted: #7b8794;--accent: #5e17f4;--accent-2: #f7d547;--success: #21a179;--danger: #ef5b5b;--radius: 14px;--glass: rgba(255,255,255,0.7);}
+*{box-sizing:border-box}
+body{font-family: 'Poppins', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;margin:0;padding:0 0 90px 0;background: linear-gradient(180deg, #eef3ff 0%, var(--bg) 100%);color:#111827;min-height:100vh;}
+.app-container{max-width:460px;margin:18px auto;padding:14px;}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.profile-pic{width:54px;height:54px;border-radius:12px;background:linear-gradient(135deg,#a259ff,#5e17f4);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px;box-shadow: 0 6px 18px rgba(94,23,244,0.12);}
+.header .name-balance{flex:1}
+.user-name{display:block;font-weight:700;font-size:16px}
+.balance{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow: 0 8px 24px rgba(16,24,40,0.06);border:1px solid rgba(15,23,42,0.03);overflow:hidden;}
+.row{display:flex;align-items:center;gap:12px}
+.col{display:flex;flex-direction:column}
+.hint{font-size:13px;color:var(--muted)}
+.tasks-hero{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tasks-left h3{margin:0;font-size:16px}
+.tasks-stats{font-size:13px;color:var(--muted)}
+.btn{border:0;padding:12px 14px;border-radius:10px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;}
+.btn-primary{background: linear-gradient(90deg, var(--accent-2), #f4b63c);color:#111;box-shadow: 0 8px 18px rgba(247,213,71,0.12);}
+.btn-ghost{background:transparent;border:1px dashed rgba(15,23,42,0.06);color:var(--muted);}
+.ad-timer{margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;}
+.progress{height:10px;border-radius:999px;background:#f0f3ff;flex:1;overflow:hidden;}
+.progress-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#8b49ff);transition:width 0.3s linear;}
+.ad-info{font-size:13px;color:var(--muted);min-width:120px;text-align:right}
+.ref-block .referral-link-box{display:flex;gap:8px;margin-top:12px;border-radius:10px;border:1px solid #eee;padding:6px;background:var(--glass);}
+.referral-link-box input{border:0;outline:0;padding:10px;background:transparent;font-weight:600;color:#0f1724;width:100%;}
+.copy-btn{background:#f5f7ff;padding:8px;border-radius:8px;border:0;cursor:pointer}
+.share-buttons{display:flex;gap:8px;margin-top:12px}
+.share-buttons .social{flex:1;padding:10px;border-radius:10px;color:white;font-weight:600;border:0;cursor:pointer}
+.telegram{background:#2AABEE}
+.whatsapp{background:#25D366}
+.twitter{background:#1DA1F2}
+.form-row{display:flex;gap:8px}
+.input{width:100%;padding:12px;border-radius:10px;border:1px solid #eee;background:white;font-weight:600;}
+.small{font-size:13px;color:var(--muted)}
+.payment-method{display:flex;gap:10px;align-items:center;margin-top:10px}
+.method{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(15,23,42,0.06);cursor:pointer}
+.method.active{border-color:var(--accent);box-shadow:0 8px 20px rgba(94,23,244,0.06)}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:460px;bottom:12px;padding:10px;border-radius:16px;background:var(--card);display:flex;justify-content:space-around;gap:6px;box-shadow:0 18px 40px rgba(2,6,23,0.12);}
+.nav-item{flex:1;text-align:center;padding:8px 6px;border-radius:12px;color:var(--muted);text-decoration:none;font-weight:600}
+.nav-item.active{background:linear-gradient(90deg, rgba(94,23,244,0.08), rgba(162,89,255,0.06));color:var(--accent)}
+.snackbar{position:fixed;left:50%;transform:translateX(-50%);bottom:110px;background:rgba(15,23,42,0.95);color:white;padding:10px 16px;border-radius:10px;display:none;font-weight:600;}
+.modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.4);display:none;align-items:center;justify-content:center}
+.modal{background:var(--card);border-radius:12px;padding:18px;max-width:420px;width:92%;box-shadow:0 20px 50px rgba(2,6,23,0.12)}
+.modal h3{margin:0 0 8px 0}
+@media (max-width:420px){.profile-pic{width:48px;height:48px}.app-container{padding:12px}.bottom-nav{bottom:10px;border-radius:12px;padding:8px}}
+</style>
+</head>
+<body>
+
+<!-- आपका HTML लेआउट यहाँ है (कोई बदलाव नहीं) -->
+<div class="app-container">
+  <div class="header card">
+    <div class="profile-pic" id="avatar">U</div>
+    <div class="name-balance">
+      <span class="user-name" id="user-name">User</span>
+      <span class="balance">Balance: <strong id="user-balance">0</strong> PEPE</span>
+    </div>
+    <div style="text-align:right">
+      <div class="hint" style="font-size:12px">Daily Ads left</div>
+      <div style="font-weight:700" id="ads-left">40</div>
+    </div>
+  </div>
+  <div id="ads-task" class="card screen active">
+    <div class="tasks-hero row">
+      <div class="tasks-left">
+        <h3>Watch Ads — Earn PEPE</h3>
+        <div class="tasks-stats hint">Short ads, instant credit</div>
+      </div>
+      <div style="text-align:right">
+        <div class="hint">Per Ad</div>
+        <div style="font-weight:700">+ <span id="per-ad-amt">250</span> PEPE</div>
+      </div>
+    </div>
+    <div style="margin-top:14px">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <button id="start-ad" class="btn btn-primary"><span class="material-icons">play_arrow</span> Start Ad</button>
+        <button id="fast-skip" class="btn btn-ghost" title="Skip (debug)"><span class="material-icons">skip_next</span> Skip</button>
+      </div>
+      <div class="ad-timer">
+        <div class="progress" aria-hidden="true"><div id="progress-bar" class="progress-bar"></div></div>
+        <div class="ad-info"><div id="ad-timer-text" class="hint">Ready</div></div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center;justify-content:space-between">
+        <div><div class="small hint">Session Earned</div><div style="font-weight:700"> <span id="session-earned">0</span> PEPE</div></div>
+        <div><div class="small hint">Total Ads Today</div><div style="font-weight:700" id="ads-used">0</div></div>
+      </div>
+    </div>
+  </div>
+  <div id="refer" class="card screen" style="display:none">
+    <h3>Refer & Earn Forever <span style="float:right;background:#eaf6ff;color:#0b6fb8;padding:6px 10px;border-radius:8px;font-weight:700">10%</span></h3>
+    <p class="hint" style="margin-top:6px">Share your referral link. You get 10% of their earnings forever.</p>
+    <div class="ref-block" style="margin-top:10px">
+      <div class="referral-link-box"><input id="ref-link" value="https://t.me/bmmmonetagbot?start=153" readonly><button id="copy-ref" class="copy-btn" title="Copy referral link"><span class="material-icons">content_copy</span></button></div>
+      <div class="share-buttons"><button class="social telegram" id="share-telegram">Telegram</button><button class="social whatsapp" id="share-whatsapp">WhatsApp</button><button class="social twitter" id="share-twitter">Twitter</button></div>
+    </div>
+  </div>
+  <div id="withdraw" class="card screen" style="display:none">
+    <h3>Withdraw PEPE</h3>
+    <p class="hint" style="margin-top:6px">Enter amount (in PEPE) and Binance address to request withdrawal.</p>
+    <div style="margin-top:12px">
+      <label class="small">Amount (PEPE)</label><input id="withdraw-amount" class="input" type="number" placeholder="e.g. 25000" min="1">
+      <div style="margin-top:12px"><label class="small">Withdraw Address (Binance)</label><input id="withdraw-address" class="input" type="text" placeholder="Binance wallet address or memo (if any)"></div>
+      <div class="payment-method"><div class="method active" id="method-binance"><span class="material-icons" style="font-size:20px">account_balance</span> <div class="small">Binance</div></div></div>
+      <div style="margin-top:12px"><div class="small hint">Minimum withdrawal: <strong>10000 PEPE</strong></div></div>
+      <div style="margin-top:12px;display:flex;gap:10px"><button id="request-withdraw" class="btn btn-primary full-width">Request Withdrawal</button><button id="reset-form" class="btn btn-ghost">Reset</button></div>
+    </div>
+  </div>
+</div>
+<div class="bottom-nav">
+  <a href="#ads-task" id="nav-ads" class="nav-item active"><span class="material-icons">task</span><div style="font-size:12px">Ads Task</div></a>
+  <a href="#refer" id="nav-refer" class="nav-item"><span class="material-icons">group_add</span><div style="font-size:12px">Refer</div></a>
+  <a href="#withdraw" id="nav-withdraw" class="nav-item"><span class="material-icons">account_balance_wallet</span><div style="font-size:12px">Withdraw</div></a>
+</div>
+<div id="snack" class="snackbar">Message</div>
+<div id="modal-backdrop" class="modal-backdrop">
+  <div class="modal">
+    <h3 id="modal-title">Confirm Withdrawal</h3>
+    <p id="modal-body" class="hint">Are you sure?</p>
+    <div class="row" style="margin-top:12px">
+      <button id="modal-cancel" class="btn btn-ghost" style="flex:1">Cancel</button>
+      <button id="modal-confirm" class="btn btn-primary" style="flex:1">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore-compat.js"></script>
+
+<script>
+// <<< यहाँ आपके फायरबेस विवरण डाल दिए गए हैं >>>
+const firebaseConfig = {
+  apiKey: "AIzaSyApJaE_prnIAdDcsT8HOvRGJ7tE1XQtZT0",
+  authDomain: "pepe-70699.firebaseapp.com",
+  projectId: "pepe-70699",
+  storageBucket: "pepe-70699.appspot.com",
+  messagingSenderId: "835603325201",
+  appId: "1:835603325201:web:bde8785c5f81fbd6bb2cb0",
+  measurementId: "G-4ESRP7WRYL"
+};
+
+// Initialize Firebase
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore(); // Firestore Database reference
+
+
+/* CONFIG FOR PEPE */
+const CONFIG = {
+  perAdAmount: 250,
+  adDuration: 5,
+  dailyLimit: 40,
+  minWithdraw: 10000
+};
+
+/* APP STATE */
+let state = {
+  balance: 0,
+  adsUsedToday: 0,
+  dailyDateKey: null,
+  sessionEarned: 0,
+  userId: null
+};
+
+/* DOM refs */
+const userBalanceEl = document.getElementById('user-balance');
+const sessionEarnedEl = document.getElementById('session-earned');
+const adsLeftEl = document.getElementById('ads-left');
+const adsUsedEl = document.getElementById('ads-used');
+const startAdBtn = document.getElementById('start-ad');
+const skipBtn = document.getElementById('fast-skip');
+const progressBar = document.getElementById('progress-bar');
+const adTimerText = document.getElementById('ad-timer-text');
+const perAdAmtEl = document.getElementById('per-ad-amt');
+const snack = document.getElementById('snack');
+const tg = window.Telegram?.WebApp;
+
+
+/* Load user data from Firestore */
+async function loadUserData() {
+    if (!state.userId) {
+        showSnack("Cannot identify Telegram user. Please restart.");
+        startAdBtn.disabled = true;
+        return;
+    }
+
+    const userRef = db.collection('users').doc(state.userId);
+    const doc = await userRef.get();
+
+    if (doc.exists) {
+        // User exists, load their data
+        const userData = doc.data();
+        state.balance = userData.balance || 0;
+
+        const today = new Date().toISOString().slice(0, 10);
+        if (userData.dailyDateKey !== today) {
+            // It's a new day, reset daily stats
+            state.adsUsedToday = 0;
+            state.dailyDateKey = today;
+            await saveUserData(); // Save the reset stats back to Firebase
+        } else {
+            // Same day, continue with saved stats
+            state.adsUsedToday = userData.adsUsedToday || 0;
+            state.dailyDateKey = userData.dailyDateKey;
+        }
+    } else {
+        // This is a new user, create a new record for them in Firestore
+        const today = new Date().toISOString().slice(0, 10);
+        state.dailyDateKey = today;
+        await userRef.set({
+            balance: 0,
+            adsUsedToday: 0,
+            dailyDateKey: today,
+            joinedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            telegramInfo: tg?.initDataUnsafe?.user || {}
+        });
+    }
+    render(); // Update the UI with the loaded/new data
+}
+
+/* Save user data to Firestore */
+async function saveUserData() {
+    if (!state.userId) return;
+    const userRef = db.collection('users').doc(state.userId);
+    await userRef.set({
+        balance: state.balance,
+        adsUsedToday: state.adsUsedToday,
+        dailyDateKey: state.dailyDateKey
+    }, { merge: true }); // 'merge: true' prevents overwriting other fields
+}
+
+
+/* init UI */
+function render() {
+  userBalanceEl.innerText = state.balance.toLocaleString();
+  sessionEarnedEl.innerText = state.sessionEarned.toLocaleString();
+  adsUsedEl.innerText = state.adsUsedToday;
+  adsLeftEl.innerText = Math.max(CONFIG.dailyLimit - state.adsUsedToday, 0);
+  perAdAmtEl.innerText = CONFIG.perAdAmount;
+  
+  if (state.adsUsedToday >= CONFIG.dailyLimit) {
+    startAdBtn.disabled = true;
+    startAdBtn.innerHTML = '<span class="material-icons">block</span> Limit reached';
+  } else {
+    startAdBtn.disabled = false;
+    startAdBtn.innerHTML = '<span class="material-icons">play_arrow</span> Start Ad';
+  }
+}
+
+/* snackbar util */
+let snackTimer = null;
+function showSnack(msg, timeout=2500){
+  snack.innerText = msg;
+  snack.style.display = 'block';
+  clearTimeout(snackTimer);
+  snackTimer = setTimeout(()=> snack.style.display = 'none', timeout);
+}
+
+/* Ad watch logic */
+let adInProgress = false;
+let adInterval = null;
+
+function startAd() {
+  if (adInProgress || !state.userId) return;
+  if (state.adsUsedToday >= CONFIG.dailyLimit) {
+    showSnack('Daily ad limit reached');
+    return;
+  }
+  adInProgress = true;
+  let total = CONFIG.adDuration;
+  let elapsed = 0;
+  progressBar.style.width = '0%';
+  adTimerText.innerText = `Ad: ${total}s`;
+  startAdBtn.disabled = true;
+  skipBtn.disabled = false;
+
+  adInterval = setInterval(()=> {
+    elapsed++;
+    const pct = Math.min(100, Math.round((elapsed/total)*100));
+    progressBar.style.width = pct + '%';
+    const remaining = Math.max(total - elapsed, 0);
+    adTimerText.innerText = (remaining > 0) ? `Ad: ${remaining}s` : 'Finishing...';
+    if (elapsed >= total) {
+      finishAd();
+    }
+  }, 1000);
+  try { tg?.HapticFeedback?.notificationOccurred('start'); } catch(e){}
+}
+
+async function finishAd() {
+  clearInterval(adInterval); adInterval = null;
+  adInProgress = false;
+  
+  // Update local state
+  state.adsUsedToday += 1;
+  state.balance += CONFIG.perAdAmount;
+  state.sessionEarned += CONFIG.perAdAmount;
+
+  // Persist data to Firebase
+  await saveUserData();
+
+  // Update UI
+  progressBar.style.width = '100%';
+  adTimerText.innerText = 'Ad finished — credited';
+  showSnack(`+${CONFIG.perAdAmount} PEPE credited`);
+  try { tg?.HapticFeedback?.notificationOccurred('success'); } catch(e){}
+  render();
+}
+
+skipBtn.addEventListener('click', ()=> {
+  if (!adInProgress) return;
+  clearInterval(adInterval);
+  finishAd();
+});
+startAdBtn.addEventListener('click', startAd);
+
+/* Navigation */
+const navAds = document.getElementById('nav-ads');
+const navRefer = document.getElementById('nav-refer');
+const navWithdraw = document.getElementById('nav-withdraw');
+function clearScreens(){
+  document.querySelectorAll('.screen').forEach(s=>s.style.display='none');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+}
+navAds.addEventListener('click',(e)=>{ e.preventDefault(); clearScreens(); document.getElementById('ads-task').style.display='block'; navAds.classList.add('active'); });
+navRefer.addEventListener('click',(e)=>{ e.preventDefault(); clearScreens(); document.getElementById('refer').style.display='block'; navRefer.classList.add('active'); });
+navWithdraw.addEventListener('click',(e)=>{ e.preventDefault(); clearScreens(); document.getElementById('withdraw').style.display='block'; navWithdraw.classList.add('active'); });
+
+/* Referral copy & share */
+document.getElementById('copy-ref').addEventListener('click', ()=>{ const refInput = document.getElementById('ref-link'); refInput.select(); document.execCommand('copy'); try { tg?.HapticFeedback?.notificationOccurred('success'); } catch(e){} showSnack('Referral link copied'); });
+document.getElementById('share-telegram').addEventListener('click', ()=>{ const url = encodeURIComponent(document.getElementById('ref-link').value); window.open(`https://t.me/share/url?url=${url}`,'_blank'); });
+document.getElementById('share-whatsapp').addEventListener('click', ()=>{ const text = encodeURIComponent("Join and earn: " + document.getElementById('ref-link').value); window.open(`httpswa.me/?text=${text}`,'_blank'); });
+document.getElementById('share-twitter').addEventListener('click', ()=>{ const text = encodeURIComponent("Join & earn on Monetag BM: " + document.getElementById('ref-link').value); window.open(`https://twitter.com/intent/tweet?text=${text}`,'_blank'); });
+
+/* Withdraw logic */
+const modalBackdrop = document.getElementById('modal-backdrop');
+const modalTitle = document.getElementById('modal-title');
+const modalBody = document.getElementById('modal-body');
+const modalCancel = document.getElementById('modal-cancel');
+const modalConfirm = document.getElementById('modal-confirm');
+
+document.getElementById('request-withdraw').addEventListener('click', ()=>{
+  const amount = Number(document.getElementById('withdraw-amount').value || 0);
+  const addr = (document.getElementById('withdraw-address').value || '').trim();
+  const min = CONFIG.minWithdraw;
+
+  if (!amount || amount <= 0){ showSnack('Enter a valid amount'); return; }
+  if (amount < min){ showSnack(`Minimum withdrawal is ${min} PEPE`); return; }
+  if (amount > state.balance){ showSnack('Insufficient balance'); return; }
+  if (!addr){ showSnack('Enter Binance withdraw address'); return; }
+
+  modalTitle.innerText = 'Confirm Withdrawal';
+  modalBody.innerText = `Withdraw ${amount} PEPE to Binance address:\n"${addr}"?`;
+  modalBackdrop.style.display = 'flex';
+
+  modalConfirm.onclick = async function(){
+    try {
+      modalConfirm.disabled = true;
+      
+      await db.collection('withdrawals').add({
+        userId: state.userId,
+        userName: (tg?.initDataUnsafe?.user?.first_name || 'N/A'),
+        amount: amount,
+        address: addr,
+        status: 'pending',
+        requestedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      state.balance -= amount;
+      await saveUserData();
+      render();
+
+      modalBackdrop.style.display = 'none';
+      showSnack('Withdrawal requested successfully!');
+      document.getElementById('withdraw-amount').value = '';
+      document.getElementById('withdraw-address').value = '';
+      try { tg?.HapticFeedback?.notificationOccurred('success'); } catch(e){}
+
+    } catch (error) {
+        console.error("Error processing withdrawal:", error);
+        showSnack('An error occurred. Please try again.');
+        modalBackdrop.style.display = 'none';
+    } finally {
+        modalConfirm.disabled = false;
+    }
+  };
+
+  modalCancel.onclick = function(){
+    modalBackdrop.style.display = 'none';
+  };
+});
+
+document.getElementById('reset-form').addEventListener('click', ()=>{
+  document.getElementById('withdraw-amount').value = '';
+  document.getElementById('withdraw-address').val
